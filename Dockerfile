@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM python:3.8-slim
 
 # Set environment variables to prevent Python from writing .pyc files & Ensure Python output is not buffered
@@ -25,7 +26,10 @@ COPY . .
 RUN pip install --no-cache-dir -e .
 
 # Train the model before running the application
-RUN python pipeline/training_pipeline.py
+# The Comet ML key is an optional build secret, so it is never stored in the image
+RUN --mount=type=secret,id=comet_api_key \
+    if [ -f /run/secrets/comet_api_key ]; then export COMET_API_KEY="$(cat /run/secrets/comet_api_key)"; fi; \
+    python pipeline/training_pipeline.py
 
 # Expose the port that Flask will run on
 EXPOSE 5000

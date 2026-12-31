@@ -36,6 +36,14 @@ class DataProcessor:
         except Exception as e:
             raise CustomException("Failed to load data",sys)
         
+    def remove_unrated(self):
+        try:
+            ### A rating of 0 means "not rated" in this dataset, not a score of 0
+            self.rating_df = self.rating_df[self.rating_df["rating"]>0].copy()
+            logger.info("Removed unrated entries sucesfully...")
+        except Exception as e:
+            raise CustomException("Failed to remove unrated entries",sys)
+
     def filter_users(self,min_rating=400):
         try:
             n_ratings = self.rating_df["user_id"].value_counts()
@@ -161,6 +169,7 @@ class DataProcessor:
     def run(self):
         try:
             self.load_data(usecols=["user_id","anime_id","rating"])
+            self.remove_unrated()
             self.filter_users()
             self.scale_ratings()
             self.encode_data()

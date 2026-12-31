@@ -10,13 +10,20 @@ def hybrid_recommendation(user_id , user_weight=0.5, content_weight =0.5):
     user_recommended_animes =get_user_recommendations(similar_users,user_pref,DF, SYNOPSIS_DF,RATING_DF)
     
 
+    if user_recommended_animes.empty:
+        return []
+
     user_recommended_anime_list = user_recommended_animes["anime_name"].tolist()
 
     #### Content recommendation
     content_recommended_animes = []
 
     for anime in user_recommended_anime_list:
-        similar_animes = find_similar_animes(anime, ANIME_WEIGHTS_PATH, ANIME2ANIME_ENCODED, ANIME2ANIME_DECODED, DF)
+        try:
+            similar_animes = find_similar_animes(anime, ANIME_WEIGHTS_PATH, ANIME2ANIME_ENCODED, ANIME2ANIME_DECODED, DF)
+        except ValueError:
+            # The title is not in the trained data, so skip it instead of failing the whole request
+            similar_animes = None
 
         if similar_animes is not None and not similar_animes.empty:
             content_recommended_animes.extend(similar_animes["name"].tolist())

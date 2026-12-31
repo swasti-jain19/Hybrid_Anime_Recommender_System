@@ -79,6 +79,16 @@ button:hover {
     background: #FFD700; /* Gold hover effect */
 }
 
+/* Error Message */
+.error-message {
+    margin-top: 30px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.7);
+    border-left: 4px solid #FF4500;
+    border-radius: 5px;
+    color: #ffffff;
+}
+
 /* Results Container */
 .results-container {
     margin-top: 30px;

@@ -14,10 +14,15 @@ class ModelTraining:
     def __init__(self,data_path):
         self.data_path= data_path
 
+        api_key = os.getenv("COMET_API_KEY")
+        if not api_key:
+            logger.warning("COMET_API_KEY is not set, so this run will not be tracked in Comet ML")
+
         self.experiment = comet_ml.Experiment(
-            api_key="s952kIsqUQTH3f7lSrAYvEu69",
-            project_name="hybrid_anime_recommendation_system",
-            workspace="swasti-jain19"
+            api_key=api_key,
+            project_name=os.getenv("COMET_PROJECT_NAME","hybrid_anime_recommendation_system"),
+            workspace=os.getenv("COMET_WORKSPACE"),
+            disabled=not api_key
         )
         logger.info("Model Training & COMET ML initialized..")
     
@@ -45,8 +50,8 @@ class ModelTraining:
             model = base_model.RecommenderNet(n_users=n_users,n_anime=n_anime)
 
             start_lr = 0.00001
-            min_lr = 0.0001
-            max_lr = 0.00005
+            min_lr = 0.00005
+            max_lr = 0.0001
             batch_size = 10000
 
             ramup_epochs = 5
@@ -94,7 +99,7 @@ class ModelTraining:
                     self.experiment.log_metric('val_loss',val_loss,step=epoch)
             
             except Exception as e:
-                raise CustomException("Model training failedd.....")
+                raise CustomException("Model training failedd.....",e)
             
             self.save_model_weights(model)
 
