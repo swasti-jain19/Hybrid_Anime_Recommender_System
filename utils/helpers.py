@@ -3,6 +3,10 @@ import numpy as np
 import joblib
 from config.paths_config import *
 
+
+class UserNotFoundError(ValueError):
+    """Raised when a user ID is not in the trained data."""
+
 ############# 1. GET_ANIME_FRAME
 
 def getAnimeFrame(anime,path_df):
@@ -82,47 +86,47 @@ def find_similar_animes(name, path_anime_weights, path_anime2anime_encoded, path
 
 
 def find_similar_users(item_input , path_user_weights , path_user2user_encoded , path_user2user_decoded, n=10 , return_dist=False,neg=False):
-    try:
 
-        user_weights = joblib.load(path_user_weights)
-        user2user_encoded = joblib.load(path_user2user_encoded)
-        user2user_decoded = joblib.load(path_user2user_decoded)
+    user_weights = joblib.load(path_user_weights)
+    user2user_encoded = joblib.load(path_user2user_encoded)
+    user2user_decoded = joblib.load(path_user2user_decoded)
 
-        index=item_input
-        encoded_index = user2user_encoded.get(index)
+    index=item_input
+    encoded_index = user2user_encoded.get(index)
 
-        weights = user_weights
+    if encoded_index is None:
+        raise UserNotFoundError(f"User {index} was not found. Only users with enough ratings can get recommendations.")
 
-        dists = np.dot(weights,weights[encoded_index])
-        sorted_dists = np.argsort(dists)
+    weights = user_weights
 
-        n=n+1
+    dists = np.dot(weights,weights[encoded_index])
+    sorted_dists = np.argsort(dists)
 
-        if neg:
-            closest = sorted_dists[:n]
-        else:
-            closest = sorted_dists[-n:]
-            
+    n=n+1
 
-        if return_dist:
-            return dists,closest
+    if neg:
+        closest = sorted_dists[:n]
+    else:
+        closest = sorted_dists[-n:]
         
-        SimilarityArr = []
 
-        for close in closest:
-            similarity = dists[close]
+    if return_dist:
+        return dists,closest
+    
+    SimilarityArr = []
 
-            if isinstance(item_input,int):
-                decoded_id = user2user_decoded.get(close)
-                SimilarityArr.append({
-                    "similar_users" : decoded_id,
-                    "similarity" : similarity
-                })
-        similar_users = pd.DataFrame(SimilarityArr).sort_values(by="similarity",ascending=False)
-        similar_users = similar_users[similar_users.similar_users != item_input]
-        return similar_users
-    except Exception as e:
-        print("Error Occured",e)
+    for close in closest:
+        similarity = dists[close]
+
+        if isinstance(item_input,int):
+            decoded_id = user2user_decoded.get(close)
+            SimilarityArr.append({
+                "similar_users" : decoded_id,
+                "similarity" : similarity
+            })
+    similar_users = pd.DataFrame(SimilarityArr).sort_values(by="similarity",ascending=False)
+    similar_users = similar_users[similar_users.similar_users != item_input]
+    return similar_users
 
 
 ################## 5. GET USER PREF

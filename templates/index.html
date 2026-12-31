@@ -17,6 +17,10 @@
             <button type="submit">Get Recommendations</button>
         </form>
 
+        {% if error %}
+        <p class="error-message" role="alert">{{ error }}</p>
+        {% endif %}
+
         {% if recommendations %}
         <div class="results-container">
             <h2>Your Anime Recommendations are ::-- </h2>
